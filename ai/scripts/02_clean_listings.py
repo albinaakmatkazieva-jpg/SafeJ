@@ -34,6 +34,15 @@ NOT_PREMISES = re.compile(
     re.IGNORECASE)
 
 
+PHONE_RE = re.compile(r"(?<![\d\w])(?:\+?996|0)(?:[\s\-()]{0,3}\d){9}(?!\d)")
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+
+
+def mask_contacts(text: str) -> str:
+    text = PHONE_RE.sub("[телефон скрыт]", text)
+    return EMAIL_RE.sub("[e-mail скрыт]", text)
+
+
 def first_number(x):
     m = re.search(r"-?\d+", str(x))
     return float(m.group()) if m else np.nan
@@ -116,6 +125,9 @@ def main():
 
     for col in ["title", "description", "address", "district", "object_type_raw"]:
         df[col] = df[col].apply(clean_text)
+    # Sellers often put their phone number into the text: never keep it
+    for col in ["title", "description"]:
+        df[col] = df[col].apply(mask_contacts)
 
     raw_floor = df["floor"].copy()
     df["floor"] = raw_floor.apply(first_number)
