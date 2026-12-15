@@ -1,0 +1,3 @@
+name,category,address,lat,lon,reviews,rating,source
+Кофейня Пример,cafe,ул. Токтогула 100,42.8701,74.6059,245,4.6,2gis
+Аптека Пример,pharmacy,ул. Ахунбаева 80,42.8452,74.5981,38,4.2,2gis
