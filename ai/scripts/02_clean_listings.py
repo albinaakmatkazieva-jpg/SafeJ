@@ -34,13 +34,49 @@ NOT_PREMISES = re.compile(
     re.IGNORECASE)
 
 
-PHONE_RE = re.compile(r"(?<![\d\w])(?:\+?996|0)(?:[\s\-()]{0,3}\d){9}(?!\d)")
+# Phone candidates: starts with +996 / 996 / 0, then digits mixed with spaces, dashes, brackets.
+# A candidate is masked only if it has 9-13 digits, so prices and dates are kept.
+PHONE_CAND_RE = re.compile(r"(?<![\w])(?:\+?\s*996|0)[\d\s\-()]{6,22}\d")
+# Numbers written without the leading 0 right after a contact word: "WhatsApp 700 774 277"
+PHONE_AFTER_WORD_RE = re.compile(
+    r"(?i)((?:тел|телефон|номер|whatsapp|ватсап|вотсап|звоните|пишите|контакт|моб)\w*\.?\s*[:\-]?\s*)"
+    r"(\+?[\d\s\-()]{8,22}\d)")
+# Bare 9-digit mobile numbers grouped like 555 123 456 / 555 12 34 56 / 555123456
+PHONE_BARE_RE = re.compile(r"(?<![\d\w])[257]\d{2}[\s\-]?\d{2,3}[\s\-]?\d{2}[\s\-]?\d{1,2}(?![\d\w])")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+PHONE_MASK = "[телефон скрыт]"
+NAME_MASK = "[имя скрыто]"
+# Capitalised words next to a phone that are not names
+NOT_NAMES = {"Цена", "Площадь", "Адрес", "Депозит", "Звоните", "Пишите", "Тел", "Телефон", "Номер",
+             "Аренда", "Собственник", "Агентство", "Район", "Этаж", "Торг", "Вопросам", "Пишите",
+             "Доступ", "Показ", "Помещение", "Офис", "Магазин", "Сдается", "Сдаётся", "Бишкек"}
+NAME_RE = r"[А-ЯЁ][а-яё]{2,12}"
+
+
+def _digits(text: str) -> int:
+    return sum(ch.isdigit() for ch in text)
+
+
+def _mask_candidate(m: re.Match) -> str:
+    return PHONE_MASK if 9 <= _digits(m.group(0)) <= 13 else m.group(0)
 
 
 def mask_contacts(text: str) -> str:
-    text = PHONE_RE.sub("[телефон скрыт]", text)
-    return EMAIL_RE.sub("[e-mail скрыт]", text)
+    text = EMAIL_RE.sub("[e-mail скрыт]", text)
+    text = PHONE_CAND_RE.sub(_mask_candidate, text)
+    text = PHONE_AFTER_WORD_RE.sub(
+        lambda m: m.group(1) + PHONE_MASK if 9 <= _digits(m.group(2)) <= 13 else m.group(0), text)
+    text = PHONE_BARE_RE.sub(PHONE_MASK, text)
+    # Names written right next to a phone: "Адина 0555 12 34 56", "[телефон] Элиза"
+    def name_after(m):
+        return m.group(1) + (NAME_MASK if m.group(2) not in NOT_NAMES else m.group(2))
+    def name_before(m):
+        return (NAME_MASK if m.group(1) not in NOT_NAMES else m.group(1)) + m.group(2)
+    text = re.sub(r"(\[телефон скрыт\][\s,\-–:/]*)(" + NAME_RE + r")\b", name_after, text)
+    text = re.sub(r"\b(" + NAME_RE + r")([\s,\-–:/]*\[телефон скрыт\])", name_before, text)
+    text = re.sub(r"((?i:менеджер|риелтор|риэлтор|агент|контактное лицо|спросить)\s*[:\-]?\s*)"
+                  + "(" + NAME_RE + r")\b", lambda m: m.group(1) + NAME_MASK, text)
+    return text
 
 
 def first_number(x):
