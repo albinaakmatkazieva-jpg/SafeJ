@@ -19,7 +19,11 @@ public class PropertyService {
     }
 
     public List<Property> getAllProperties() {
-        return propertyRepository.findAll();
+        List<Property> properties = propertyRepository.findAll();
+
+        System.out.println("TOTAL PROPERTIES FROM DATABASE: " + properties.size());
+
+        return properties;
     }
 
     public Property saveProperty(Property property) {
