@@ -91,7 +91,7 @@ def fair_price(ls: pd.DataFrame, X: pd.DataFrame) -> pd.Series:
     log("=== B. Справедливая цена за м² ===")
     y = np.log(ls["price_per_m2"].astype(float))
     groups = region_groups(ls["h3"])
-    pred = np.exp(oof_predict(X, y.reset_index(drop=True), groups))
+    pred = np.exp(oof_predict(X, y.reset_index(drop=True), groups, objective="huber"))
     actual = ls["price_per_m2"].values
     err_model = np.median(np.abs(pred - actual) / actual)
     base = ls.groupby("property_type")["price_per_m2"].transform("median").values
@@ -100,7 +100,6 @@ def fair_price(ls: pd.DataFrame, X: pd.DataFrame) -> pd.Series:
     log(f"Типичная ошибка модели: {err_model:.0%} | правило 'медиана по типу помещения': {err_base:.0%}")
     log()
     return pd.Series(pred, index=ls.index)
-
 
 def renter_interest(ls: pd.DataFrame, X: pd.DataFrame) -> pd.Series | None:
     log("=== C. Интерес арендаторов (сигналы Lalafo) ===")
