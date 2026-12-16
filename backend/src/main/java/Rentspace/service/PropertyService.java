@@ -18,10 +18,24 @@ public class PropertyService {
         this.propertyRepository = propertyRepository;
     }
 
+//    public List<Property> getAllProperties() {
+//        List<Property> properties = propertyRepository.findAll();
+//
+//        System.out.println("TOTAL PROPERTIES FROM DATABASE: " + properties.size());
+//
+//        return properties;
+//    }
+
     public List<Property> getAllProperties() {
+        System.out.println("DATABASE CHECK:");
+
         List<Property> properties = propertyRepository.findAll();
 
-        System.out.println("TOTAL PROPERTIES FROM DATABASE: " + properties.size());
+        System.out.println("TOTAL PROPERTIES: " + properties.size());
+
+        if (!properties.isEmpty()) {
+            System.out.println("FIRST PROPERTY: " + properties.get(0).getTitle());
+        }
 
         return properties;
     }
