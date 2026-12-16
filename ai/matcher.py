@@ -15,13 +15,14 @@ import pandas as pd
 DATA = Path(__file__).resolve().parent / "data" / "processed" / "listings_scored.csv"
 
 WEIGHTS = {
-    "location": 0.35,
-    "budget": 0.15,
+    "location": 0.25,
+    "budget": 0.20,
     "area": 0.15,
-    "features": 0.25,
+    "features": 0.20,
     "price": 0.05,
-    "type": 0.05,
+    "type": 0.15,
 }
+
 
 # Features that matter for a business type even if the user did not ask for them
 CRITICAL = {
