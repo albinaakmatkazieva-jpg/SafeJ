@@ -57,8 +57,17 @@ def _digits(text: str) -> int:
     return sum(ch.isdigit() for ch in text)
 
 
+# Strict Kyrgyz number: +996 / 996 / 0 followed by exactly 9 digits (any separators).
+# Letters may touch it ("Айбек0552123456"), other digits may not.
+PHONE_STRICT_RE = re.compile(r"(?<!\d)(?:\+?\s*996|0)(?:[\s\-()]{0,3}\d){9}(?!\d)")
+
+
 def _mask_candidate(m: re.Match) -> str:
-    return PHONE_MASK if 9 <= _digits(m.group(0)) <= 13 else m.group(0)
+    chunk = m.group(0)
+    if 9 <= _digits(chunk) <= 13:
+        return PHONE_MASK
+    # Several numbers (or a number and a price) glued by spaces: mask each phone inside
+    return PHONE_STRICT_RE.sub(PHONE_MASK, chunk)
 
 
 def mask_contacts(text: str) -> str:
@@ -67,6 +76,7 @@ def mask_contacts(text: str) -> str:
     text = PHONE_AFTER_WORD_RE.sub(
         lambda m: m.group(1) + PHONE_MASK if 9 <= _digits(m.group(2)) <= 13 else m.group(0), text)
     text = PHONE_BARE_RE.sub(PHONE_MASK, text)
+    text = PHONE_STRICT_RE.sub(PHONE_MASK, text)
     # Names written right next to a phone: "Адина 0555 12 34 56", "[телефон] Элиза"
     def name_after(m):
         return m.group(1) + (NAME_MASK if m.group(2) not in NOT_NAMES else m.group(2))
@@ -162,7 +172,7 @@ def main():
     for col in ["title", "description", "address", "district", "object_type_raw"]:
         df[col] = df[col].apply(clean_text)
     # Sellers often put their phone number into the text: never keep it
-    for col in ["title", "description"]:
+    for col in ["title", "description", "address", "district"]:
         df[col] = df[col].apply(mask_contacts)
 
     raw_floor = df["floor"].copy()
@@ -255,6 +265,15 @@ def main():
           f"нет {int((~df['coords_ok'].astype(bool)).sum())}")
     print(f"Без цены (для каталога): {len(no_price)} → data/processed/listings_no_price.csv")
     print("По источникам:\n" + df["source"].value_counts().to_string())
+
+    # Self-check: anything still looking like a phone number in the published text
+    check = re.compile(r"(?:\+?996|(?<!\d)0)[\d\s\-()]{7,14}\d")
+    text = df["title"] + " " + df["description"] + " " + df["address"] + " " + df["district"]
+    left = text.apply(lambda t: [x for x in check.findall(t) if 9 <= _digits(x) <= 13])
+    n_left = int((left.str.len() > 0).sum())
+    print(f"Проверка телефонов: осталось {n_left} объявлений с похожими на номер числами")
+    if n_left:
+        print("  примеры: " + "; ".join(x[0] for x in left[left.str.len() > 0].head(5)))
     print("→ data/processed/listings_clean.csv")
 
 
