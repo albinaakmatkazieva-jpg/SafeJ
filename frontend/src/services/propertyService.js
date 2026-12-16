@@ -4,8 +4,13 @@ const API = import.meta.env.VITE_API_URL || "";
 async function request(path, options) {
   const res = await fetch(`${API}${path}`, options);
   if (!res.ok) {
-    const error = new Error(res.status === 404 ? "not_found" : `HTTP ${res.status}`);
+    const error = new Error(`HTTP ${res.status}`);
     error.status = res.status;
+    try {
+      error.body = await res.json();
+    } catch {
+      error.body = null;
+    }
     throw error;
   }
   return res.json();
@@ -28,21 +33,28 @@ export function searchProperties({ district, maxPrice, minArea }) {
   return request(`/api/properties${query ? `/search?${query}` : ""}`);
 }
 
-export function matchProperties(form) {
-  // The backend DTO uses primitive doubles for area_min/area_max: always send both.
-  const body = {
-    business_type: form.businessType,
-    budget_max: Number(form.budgetMax),
-    area_min: Number(form.areaMin) || 0,
-    area_max: Number(form.areaMax) || 100000,
-    districts: form.district ? [form.district] : [],
-    required_features: form.features,
-    min_power_kw: form.minPowerKw ? Number(form.minPowerKw) : null,
-    limit: 12,
-  };
+export function createProperty(property) {
+  return request("/api/properties", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(property),
+  });
+}
+
+// The backend DTO uses primitive doubles for budget/area: always send numbers.
+export function matchProperties(req) {
   return request("/api/ai/match", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      business_type: req.businessType,
+      budget_max: req.budgetMax,
+      area_min: req.areaMin,
+      area_max: req.areaMax,
+      districts: req.districts || [],
+      required_features: req.features || [],
+      min_power_kw: req.minPowerKw ?? null,
+      limit: req.limit ?? 6,
+    }),
   });
 }
