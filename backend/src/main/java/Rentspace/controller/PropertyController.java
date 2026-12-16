@@ -4,6 +4,7 @@ import Rentspace.entity.Property;
 import Rentspace.service.PropertyService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.Valid;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,7 +26,7 @@ public class PropertyController {
     }
 
     @PostMapping
-    public Property createProperty(@RequestBody Property property) {
+    public Property createProperty(@Valid @RequestBody Property property) {
         return propertyService.saveProperty(property);
     }
 
@@ -48,10 +49,8 @@ public class PropertyController {
         return propertyService.getPropertyById(id);
     }
     @PutMapping("/{id}")
-    public Property updateProperty(
-            @PathVariable Long id,
-            @RequestBody Property property
-    ) {
+    public Property updateProperty(@PathVariable Long id,
+                                   @Valid @RequestBody Property property) {
         return propertyService.updateProperty(id, property);
     }
 

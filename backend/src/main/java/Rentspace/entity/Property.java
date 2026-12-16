@@ -2,6 +2,7 @@ package Rentspace.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "properties")
@@ -11,21 +12,23 @@ public class Property {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Title is required")
     private String title;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @DecimalMin(value = "0.01", message = "Price must be greater than 0")
     private BigDecimal price;
 
+    @DecimalMin(value = "0.01", message = "Area must be greater than 0")
     private BigDecimal area;
 
+    @NotBlank(message = "District is required")
     private String district;
 
     private String address;
-
     private String propertyType;
-
     private boolean verified;
 
     @Column(columnDefinition = "TEXT")
