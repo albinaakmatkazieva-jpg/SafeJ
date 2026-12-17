@@ -4,7 +4,7 @@ import Photo from "../components/Photo.jsx";
 import useProperties from "../utils/useProperties.js";
 import { matchProperties } from "../services/propertyService.js";
 import { parseRequest } from "../utils/parseRequest.js";
-import { BUSINESS_TYPES, formatArea, formatPrice, uniqueDistricts } from "../utils/format.js";
+import { BUSINESS_TYPES, districtName, formatArea, formatPrice, uniqueDistricts } from "../utils/format.js";
 
 const EXAMPLES = [
   "Кофейня в центре до 60 000 сом",
@@ -24,7 +24,7 @@ function ResultCard({ r }) {
       <div className="pcard ai-card">
         <div className="pcard-photo"><Photo src={r.photo} alt={r.title} /></div>
         <h3 className="pcard-title">{r.title}</h3>
-        <div className="pcard-sub">{[r.district, formatArea(r.area_m2)].filter(Boolean).join(" · ")}</div>
+        <div className="pcard-sub">{[districtName(r.district), formatArea(r.area_m2)].filter(Boolean).join(" · ")}</div>
         <div className="pcard-price">{formatPrice(r.price_kgs)}</div>
       </div>
       <div className="ai-why">

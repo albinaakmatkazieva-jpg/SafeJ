@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Photo from "../components/Photo.jsx";
 import { getPropertyById } from "../services/propertyService.js";
-import { detectFeatures, detectPowerKw, formatArea, formatPrice, imageList, pricePerM2, propertyTypeLabel } from "../utils/format.js";
+import { detectFeatures, districtName, detectPowerKw, formatArea, formatPrice, imageList, pricePerM2, propertyTypeLabel } from "../utils/format.js";
 
 function loadSaved() {
   try {
@@ -84,7 +84,7 @@ export default function PropertyDetails() {
           {property.title}
           {formatArea(property.area) && <span className="title-area"> · {formatArea(property.area)}</span>}
         </h1>
-        <p className="section-sub">{[property.district && `${property.district}`, property.address, "Бишкек"].filter(Boolean).join(", ")}</p>
+        <p className="section-sub">{[districtName(property.district), property.address, "Бишкек"].filter(Boolean).join(", ")}</p>
 
         <div className="object-grid">
           <div>

@@ -10,11 +10,26 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
 
+  const [hidden, setHidden] = useState(false);
+
   // Close the mobile menu after navigation
   useEffect(() => setOpen(false), [location.pathname]);
 
+  // Hide the header while scrolling down, show it again when scrolling up
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) < 8) return;
+      setHidden(y > lastY && y > 120);
+      lastY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="header">
+    <header className={`header ${hidden && !open ? "header-hidden" : ""}`}>
       <div className="container header-inner">
         <div className="header-left">
           <Link to="/" className="logo">SafeJ.</Link>

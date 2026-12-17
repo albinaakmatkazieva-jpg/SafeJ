@@ -53,7 +53,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; width: 100%; 
 .link-btn { background: none; border: 0; color: var(--blue); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; padding: 6px 0; text-align: left; }
 
 /* Header */
-.header { background: var(--header); position: sticky; top: 0; z-index: 20; }
+.header { background: var(--header); position: sticky; top: 0; z-index: 20; transition: transform 0.25s ease; }
+.header-hidden { transform: translateY(-100%); }
 .header-inner { height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .header-left, .header-right { display: flex; align-items: center; gap: 36px; }
 .header-right { gap: 16px; }

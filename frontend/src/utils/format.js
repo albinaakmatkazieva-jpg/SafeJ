@@ -102,6 +102,11 @@ export function safeExternalUrl(url) {
   return /^https?:\/\//.test(String(url || "")) ? url : null;
 }
 
+// Hide placeholder district values such as "Не указан"
+export function districtName(d) {
+  return d && !/^не\s*указан/i.test(String(d).trim()) ? d : "";
+}
+
 export function uniqueDistricts(list) {
-  return [...new Set(list.map((p) => p.district).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ru"));
+  return [...new Set(list.map((p) => districtName(p.district)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ru"));
 }

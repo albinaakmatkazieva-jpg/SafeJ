@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import Photo from "./Photo.jsx";
-import { TEXT_FEATURES, detectFeatures, detectPowerKw, formatArea, formatPrice, imageList } from "../utils/format.js";
+import { TEXT_FEATURES, detectFeatures, districtName, detectPowerKw, formatArea, formatPrice, imageList } from "../utils/format.js";
 
 export function featureLine(p) {
   const parts = detectFeatures(p).map((k) => TEXT_FEATURES[k].label);
@@ -10,7 +10,7 @@ export function featureLine(p) {
 }
 
 export function subtitle(p) {
-  return [p.district, formatArea(p.area)].filter(Boolean).join(" · ");
+  return [districtName(p.district), formatArea(p.area)].filter(Boolean).join(" · ");
 }
 
 export default function PropertyCard({ property }) {
