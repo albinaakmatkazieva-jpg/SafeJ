@@ -12,11 +12,11 @@ import java.util.List;
 public interface PropertyRepository extends JpaRepository<Property, Long> {
 
     @Query("""
-        SELECT p FROM Property p
-        WHERE (:district IS NULL OR LOWER(p.district) = LOWER(:district))
-        AND (:maxPrice IS NULL OR p.price <= :maxPrice)
-        AND (:minArea IS NULL OR p.area >= :minArea)
-    """)
+    SELECT p FROM Property p
+    WHERE (COALESCE(:district, '') = '' OR LOWER(p.district) = LOWER(:district))
+    AND p.price <= COALESCE(:maxPrice, p.price)
+    AND p.area >= COALESCE(:minArea, p.area)
+""")
     List<Property> findByFilters(
             @Param("district") String district,
             @Param("maxPrice") BigDecimal maxPrice,
