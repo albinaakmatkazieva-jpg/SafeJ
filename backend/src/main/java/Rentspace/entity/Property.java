@@ -13,6 +13,7 @@ public class Property {
     private Long id;
 
     @NotBlank(message = "Title is required")
+    @Size(max = 150, message = "Title must not exceed 150 characters")
     private String title;
 
     @Column(columnDefinition = "TEXT")
@@ -25,8 +26,10 @@ public class Property {
     private BigDecimal area;
 
     @NotBlank(message = "District is required")
+    @Size(max = 100, message = "District must not exceed 100 characters")
     private String district;
 
+    @Size(max = 200, message = "Address must not exceed 200 characters")
     private String address;
     private String propertyType;
     private boolean verified;

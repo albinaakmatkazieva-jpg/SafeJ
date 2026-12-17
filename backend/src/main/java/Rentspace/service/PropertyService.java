@@ -40,9 +40,14 @@ public class PropertyService {
         return properties;
     }
 
+
     public Property saveProperty(Property property) {
+        property.setId(null);
+        property.setVerified(false);
+
         return propertyRepository.save(property);
     }
+
 
     public List<Property> searchProperties(
             String district,
