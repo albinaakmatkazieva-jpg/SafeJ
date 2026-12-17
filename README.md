@@ -6,6 +6,8 @@
 
 Проект сделан на хакатоне **HACK BISHKEK (14–18 декабря 2026).**
 
+<p align="center">   <a href="https://safej-frontend.onrender.com">     <img src="https://img.shields.io/badge/Live_Demo-Visit_SafeJ-8CC63F?style=for-the-badge" alt="Live Demo"/>   </a>   <a href="https://rentspace-backend-3wvl.onrender.com/swagger-ui/index.html">     <img src="https://img.shields.io/badge/API-Swagger-85A832?style=for-the-badge" alt="Swagger"/>   </a>   <a href="https://safej-ai.onrender.com/docs">     <img src="https://img.shields.io/badge/AI-Documentation-4169E1?style=for-the-badge" alt="AI Docs"/>   </a> </p>
+
 **Демо:** https://safej-frontend.onrender.com
 
 ## Сервисы
